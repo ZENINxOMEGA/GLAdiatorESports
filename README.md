@@ -7,59 +7,118 @@ Official web application for **GLAdiator Esports**, the official esports club of
 ## 🚀 Collaborator Quickstart Guide
 
 ### 1. Prerequisites
-*   Node.js 18+ installed
-*   Git installed
-*   Access to the Supabase Project Dashboard (ask the project lead)
 
-### 2. Initial Setup
+Before you begin, make sure you have the following installed on your machine:
+
+| Tool | Minimum Version | How to Check | Download |
+|---|---|---|---|
+| **Node.js** | 18+ | `node -v` | [nodejs.org](https://nodejs.org/) |
+| **npm** | 9+ (comes with Node) | `npm -v` | Included with Node.js |
+| **Git** | Any recent version | `git --version` | [git-scm.com](https://git-scm.com/) |
+
+You will also need:
+- **Environment variables** — Ask the project lead (Aniket) for the `.env.local` values. You cannot run the project without them.
+- **Admin panel access** — If you need admin access, ask the project lead to create your account in Supabase.
+
+### 2. Clone & Install
+
 ```bash
-# 1. Clone the repository
-git clone <repo-url>
+# Clone the repository
+git clone https://github.com/ZENINxOMEGA/GLAdiatorESports.git
 cd GLAdiatorESports
 
-# 2. Install dependencies
+# Install dependencies
 npm install
-
-# 3. Create your local environment file
-cp .env.example .env.local
 ```
 
-Fill in `.env.local` with the development keys provided by your team lead:
+### 3. Environment Setup
+
+Copy the example environment file:
+
+```bash
+# On Mac/Linux
+cp .env.example .env.local
+
+# On Windows (Command Prompt)
+copy .env.example .env.local
+
+# On Windows (PowerShell)
+Copy-Item .env.example .env.local
+```
+
+Then open `.env.local` and paste the actual keys provided by the project lead:
+
 ```env
-NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_URL="https://xxxxx.supabase.co"
 NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
-NEXT_PUBLIC_EMAILJS_SERVICE_ID="..."
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID="..."
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY="..."
+NEXT_PUBLIC_EMAILJS_SERVICE_ID="service_xxxxx"
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID="template_xxxxx"
+NEXT_PUBLIC_EMAILJS_PUBLIC_KEY="your-public-key"
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ```
 
-### 3. Run Development Server
+> ⚠️ **NEVER commit `.env.local` to Git.** It is already in `.gitignore` and will be ignored automatically.
+
+### 4. Run the Development Server
+
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. The site should load with live data from Supabase.
+
+### 5. Verify Everything Works
+
+| Page | URL | What to check |
+|---|---|---|
+| Home | `localhost:3000` | Hero section loads, stats appear, events/news cards render |
+| Teams | `localhost:3000/teams` | Team cards with game badges |
+| Events | `localhost:3000/events` | Upcoming/past events split |
+| News | `localhost:3000/news` | News grid with click-to-expand modal |
+| Admin | `localhost:3000/admin` | Requires login (use your admin credentials) |
+
+### 6. Before You Push Code
+
+Always run a build check before pushing:
+
+```bash
+npm run build
+```
+
+If this passes with **0 errors**, your code is safe to push. If it fails, fix the errors before committing.
 
 ---
 
 ## 📐 Architecture & Contribution Guidelines
 
-Before writing code, please read the mandatory project guidelines:
+Before writing any code, **read these two files**:
 
-1. **[PROJECT_BASELINE.md](./PROJECT_BASELINE.md)** — Architectural source of truth (Server vs. Client components, design system, animation rules).
-2. **[.agents/AGENTS.md](./.agents/AGENTS.md)** — Core engineering philosophy (*minimal architecture, delete before adding, avoid refactoring working code*).
+1. **[PROJECT_BASELINE.md](./PROJECT_BASELINE.md)** — Architectural source of truth. Explains the rendering strategy (Server vs. Client Components), design system, animation rules, and things that must not be changed.
+2. **[.agents/AGENTS.md](./.agents/AGENTS.md)** — Engineering philosophy. Every change must provide measurable value.
 
-### Git Workflow Rules
-* **Never commit directly to `main`.**
-* Create a feature branch for your task: `git checkout -b feature/your-feature-name` or `fix/issue-name`.
-* Run `npm run build` locally before pushing to make sure there are no TypeScript or build errors.
-* Open a Pull Request (PR) to `main` and request review from the team lead.
+### Git Workflow
+
+```
+main (protected) ← Pull Requests only
+  └── feature/your-feature-name (your working branch)
+```
+
+1. **Never commit directly to `main`.**
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Make your changes and test locally (`npm run dev` + `npm run build`).
+4. Push your branch: `git push origin feature/your-feature-name`
+5. Open a **Pull Request** to `main` and request review from the project lead.
 
 ---
 
 ## 🛠️ Built With
-* **Framework:** Next.js 14+ (App Router)
-* **Database & Auth:** Supabase
-* **Styling:** Tailwind CSS + Custom Dark Cyber-Athletic Tokens
-* **Animations:** Framer Motion & OGL (WebGL)
-* **Form Handling:** EmailJS
+
+| Category | Technology |
+|---|---|
+| Framework | Next.js 14+ (App Router) |
+| Database & Auth | Supabase (PostgreSQL + Auth) |
+| Styling | Tailwind CSS + Custom CSS Tokens |
+| Animations | Framer Motion & OGL (WebGL) |
+| Contact Form | EmailJS |
+| Analytics | Vercel Analytics |
+| Deployment | Vercel |
