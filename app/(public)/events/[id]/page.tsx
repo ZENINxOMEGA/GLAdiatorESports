@@ -1,77 +1,48 @@
+import SectionHeader from "@/components/layout/SectionHeader";
+import { matchDay, dateLabel } from "@/lib/fixtures";
 import { createClient } from "@/lib/supabase/server";
 import { Event } from "@/types";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = await params;
-    const supabase = await createClient();
-    const { data: event } = await supabase
-        .from("events")
-        .select("*")
-        .eq("id", id)
-        .single();
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: event } = await supabase.from("events").select("*").eq("id", id).single();
 
-    if (!event) notFound();
+  if (!event) notFound();
 
-    const e = event as Event;
-    const isPast = new Date(e.date) < new Date();
+  const e = event as Event;
 
-    return (
-        <section className="max-w-4xl mx-auto px-4 pt-28 pb-20">
-            {/* Status badge */}
-            <span
-                className={`inline-block text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-6`}
-                style={isPast
-                    ? { background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.4)" }
-                    : { background: "rgba(0,229,255,0.1)", color: "#00e5ff" }
-                }
-            >
-                {isPast ? "Past Event" : "Upcoming"}
-            </span>
-
-            <h1
-                className="font-display text-5xl font-bold uppercase mb-4"
-                style={{ fontFamily: "'Syne', sans-serif", color: "#ffffff", lineHeight: 1.05, letterSpacing: "-0.02em" }}
-            >
-                {e.title}
-            </h1>
-
-            {/* Meta info */}
-            <div
-                className="flex flex-wrap gap-6 mb-12 py-5"
-                style={{ borderTop: "1px solid rgba(255,255,255,0.08)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}
-            >
-                <div>
-                    <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Date</p>
-                    <p className="text-white text-sm font-medium">
-                        {new Date(e.date).toLocaleDateString("en-IN", {
-                            weekday: "long",
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                        })}
-                    </p>
-                </div>
-                <div>
-                    <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Location</p>
-                    <p className="text-white text-sm font-medium">{e.location}</p>
-                </div>
-            </div>
-
-            {/* Description */}
-            <div className="text-lg leading-relaxed mb-16 max-w-2xl" style={{ color: "rgba(255,255,255,0.5)" }}>
-                {e.description}
-            </div>
-
-            {/* Back link */}
-            <Link
-                href="/events"
-                className="text-sm uppercase tracking-widest transition-colors duration-200"
-                style={{ color: "#00e5ff" }}
-            >
-                « Back to All Events
-            </Link>
-        </section>
-    );
+  const past = e.date < matchDay();
+  return (
+    <article className="wrap page article">
+      <SectionHeader title={e.title} back="Events" />
+      <p className="stamp">
+        {past ? "Past event" : "Upcoming"} / {dateLabel(e.date)} {e.time}
+      </p>
+      <h2>{e.location}</h2>
+      <p>{e.description}</p>
+      {e.results_summary && (
+        <>
+          <h2>Results</h2>
+          <p>{e.results_summary}</p>
+        </>
+      )}
+      <div className="actions">
+        {!past &&
+          (e.link ? (
+            <a className="action hot" href={e.link} target="_blank" rel="noopener noreferrer">
+              Register ↗
+            </a>
+          ) : (
+            <strong>Registration hasn’t opened yet.</strong>
+          ))}
+        {e.bracket_link && (
+          <a className="jump" href={e.bracket_link} target="_blank" rel="noopener noreferrer">
+            View bracket ↗
+          </a>
+        )}
+      </div>
+    </article>
+  );
 }

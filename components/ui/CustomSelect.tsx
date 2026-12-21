@@ -41,14 +41,14 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
                 className="input-field flex items-center justify-between w-full text-left"
                 style={{
                     color: selectedOption ? "#ffffff" : "rgba(255,255,255,0.25)",
-                    borderColor: isOpen ? "rgba(0, 229, 255, 0.5)" : "rgba(255, 255, 255, 0.10)",
-                    boxShadow: isOpen ? "0 0 0 3px rgba(0, 229, 255, 0.10)" : "none",
+                    borderColor: isOpen ? "rgba(255,119,93, 0.5)" : "rgba(255, 255, 255, 0.10)",
+                    boxShadow: isOpen ? "0 0 0 3px rgba(255,119,93, 0.10)" : "none",
                 }}
             >
                 <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
                 <svg
                     className={`w-4 h-4 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`}
-                    style={{ color: isOpen ? "#00e5ff" : "rgba(255,255,255,0.4)" }}
+                    style={{ color: isOpen ? "#ff775d" : "rgba(255,255,255,0.4)" }}
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
                 >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -73,13 +73,13 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -10, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute z-50 w-full mt-2 rounded-xl border overflow-hidden"
+                        className="absolute z-50 w-full mt-2 rounded-sm border overflow-hidden"
                         style={{
                             background: "rgba(13, 13, 20, 0.95)",
-                            borderColor: "rgba(0, 229, 255, 0.2)",
+                            borderColor: "rgba(255,119,93, 0.2)",
                             backdropFilter: "blur(20px)",
                             WebkitBackdropFilter: "blur(20px)",
-                            boxShadow: "0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,229,255,0.05)",
+                            boxShadow: "0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,119,93,0.05)",
                         }}
                     >
                         <div className="max-h-60 overflow-y-auto py-1">
@@ -95,8 +95,8 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
                                         }}
                                         className="w-full text-left px-4 py-2.5 text-sm transition-colors duration-150 flex items-center justify-between"
                                         style={{
-                                            color: isSelected ? "#00e5ff" : "rgba(255,255,255,0.7)",
-                                            background: isSelected ? "rgba(0, 229, 255, 0.08)" : "transparent",
+                                            color: isSelected ? "#ff775d" : "rgba(255,255,255,0.7)",
+                                            background: isSelected ? "rgba(255,119,93, 0.08)" : "transparent",
                                         }}
                                         onMouseEnter={(e) => {
                                             if (!isSelected) {
@@ -113,7 +113,7 @@ export default function CustomSelect({ options, value, onChange, placeholder = "
                                     >
                                         <span className="truncate">{opt.label}</span>
                                         {isSelected && (
-                                            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="#00e5ff" strokeWidth={2}>
+                                            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ff775d" strokeWidth={2}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                             </svg>
                                         )}

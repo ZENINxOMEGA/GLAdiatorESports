@@ -1,10 +1,10 @@
 "use client";
+import Image from "next/image";
 import toast from "react-hot-toast";
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function NewGalleryPage() {
@@ -74,13 +74,13 @@ export default function NewGalleryPage() {
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>Upload <span className="gradient-text-cyan">Photo</span></>}
+                title={<>Upload <span className="admin-accent">Photo</span></>}
                 subtitle="Add a new photo to the gallery"
                 backHref="/admin/gallery"
             />
 
             <div
-                className="rounded-2xl p-6 md:p-8"
+                className="rounded-sm p-6 md:p-8"
                 style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",
@@ -91,7 +91,7 @@ export default function NewGalleryPage() {
                     <div>
                         <label className="form-label">Photo</label>
                         <div
-                            className="rounded-xl p-6 text-center cursor-pointer transition-all duration-200 hover:border-cyan-500/30"
+                            className="rounded-sm p-6 text-center cursor-pointer transition-all duration-200 hover:border-[#ff775d]"
                             style={{
                                 background: "rgba(255,255,255,0.02)",
                                 border: "1px dashed rgba(255,255,255,0.12)",
@@ -109,7 +109,7 @@ export default function NewGalleryPage() {
                             <svg className="w-8 h-8 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.25)" strokeWidth={1.5}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
-                            <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
+                            <p className="text-sm" style={{ color: "rgba(255,255,255,0.68)" }}>
                                 {file ? file.name : "Click to select an image"}
                             </p>
                         </div>
@@ -118,10 +118,10 @@ export default function NewGalleryPage() {
                     {/* Preview */}
                     {preview && (
                         <div
-                            className="rounded-xl overflow-hidden"
+                            className="rounded-sm overflow-hidden"
                             style={{ border: "1px solid rgba(255,255,255,0.08)" }}
                         >
-                            <img src={preview} alt="Preview" className="w-full max-h-64 object-cover" />
+                            <Image unoptimized width={1200} height={800} src={preview} alt="Preview" className="w-full max-h-64 object-cover" />
                         </div>
                     )}
 

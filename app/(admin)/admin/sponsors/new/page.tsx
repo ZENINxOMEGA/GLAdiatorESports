@@ -4,7 +4,6 @@ import toast from "react-hot-toast";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CustomSelect from "@/components/ui/CustomSelect";
 
@@ -38,13 +37,13 @@ export default function NewSponsorPage() {
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>New <span className="gradient-text-cyan">Sponsor</span></>}
+                title={<>New <span className="admin-accent">Sponsor</span></>}
                 subtitle="Add a new sponsor partnership"
                 backHref="/admin/sponsors"
             />
 
             <div
-                className="rounded-2xl p-6 md:p-8"
+                className="rounded-sm p-6 md:p-8"
                 style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",
@@ -64,7 +63,7 @@ export default function NewSponsorPage() {
                     <div>
                         <label htmlFor="logo_url" className="form-label">
                             Logo URL
-                            <span className="normal-case tracking-normal ml-2" style={{ color: "rgba(255,255,255,0.2)" }}>(optional — add later)</span>
+                            <span className="normal-case tracking-normal ml-2" style={{ color: "rgba(255,255,255,0.62)" }}>(optional — add later)</span>
                         </label>
                         <input id="logo_url" type="text" value={formData.logo_url} onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })} className="input-field" placeholder="https://example.com/logo.png" />
                     </div>

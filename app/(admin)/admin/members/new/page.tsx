@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Team } from "@/types";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CustomSelect from "@/components/ui/CustomSelect";
 
@@ -29,7 +28,7 @@ export default function NewMemberPage() {
             setTeams((data as Team[]) ?? []);
         };
         fetchTeams();
-    }, []);
+    }, [supabase]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -55,13 +54,13 @@ export default function NewMemberPage() {
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>New <span className="gradient-text-cyan">Member</span></>}
+                title={<>New <span className="admin-accent">Member</span></>}
                 subtitle="Add a player to the roster"
                 backHref="/admin/members"
             />
 
             <div
-                className="rounded-2xl p-6 md:p-8"
+                className="rounded-sm p-6 md:p-8"
                 style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",

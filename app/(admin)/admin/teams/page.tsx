@@ -14,30 +14,34 @@ export default function AdminTeamsPage() {
     const [teams, setTeams] = useState<Team[]>([]);
     const [loading, setLoading] = useState(true);
 
-    const fetchTeams = async () => {
-        const { data } = await supabase
-            .from("teams")
-            .select("*")
-            .order("name");
-        setTeams((data as Team[]) ?? []);
-        setLoading(false);
-    };
+    const [revision, setRevision] = useState(0);
 
     const deleteTeam = async (id: number) => {
         const confirmed = confirm("Are you sure you want to delete this team?");
         if (!confirmed) return;
         await supabase.from("teams").delete().eq("id", id);
-        fetchTeams();
+        setRevision(value => value + 1);
     };
 
     useEffect(() => {
-        fetchTeams();
-    }, []);
+        let active = true;
+        async function load() {
+                const { data } = await supabase
+                    .from("teams")
+                    .select("*")
+                    .order("name");
+                if (!active) return;
+                setTeams((data as Team[]) ?? []);
+                setLoading(false);
+        }
+        void load();
+        return () => { active = false; };
+    }, [revision, supabase]);
 
     return (
         <div>
             <AdminPageHeader
-                title={<>Manage <span className="gradient-text-cyan">Teams</span></>}
+                title={<>Manage <span className="admin-accent">Teams</span></>}
                 subtitle={`${teams.length} team${teams.length !== 1 ? "s" : ""} registered`}
                 newLabel="New Team"
                 newHref="/admin/teams/new"
@@ -55,7 +59,7 @@ export default function AdminTeamsPage() {
                     {teams.map((team, i) => (
                         <div
                             key={team.id}
-                            className="group rounded-xl px-6 py-4 flex items-center justify-between transition-all duration-200"
+                            className="admin-entry rounded-sm"
                             style={{
                                 background: "rgba(255,255,255,0.03)",
                                 border: "1px solid rgba(255,255,255,0.06)",
@@ -64,13 +68,13 @@ export default function AdminTeamsPage() {
                         >
                             <div className="flex items-center gap-4">
                                 <div
-                                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                    className="w-10 h-10 rounded-sm flex items-center justify-center shrink-0"
                                     style={{
-                                        background: "rgba(0,229,255,0.08)",
-                                        border: "1px solid rgba(0,229,255,0.15)",
+                                        background: "rgba(255,119,93,0.08)",
+                                        border: "1px solid rgba(255,119,93,0.15)",
                                     }}
                                 >
-                                    <span className="font-display font-bold text-sm" style={{ color: "#00e5ff" }}>
+                                    <span className="font-display font-bold text-sm" style={{ color: "#ff775d" }}>
                                         {team.name.charAt(0)}
                                     </span>
                                 </div>
@@ -78,14 +82,13 @@ export default function AdminTeamsPage() {
                                     <p className="font-display font-bold uppercase text-white">
                                         {team.name}
                                     </p>
-                                    <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>{team.game}</p>
+                                    <p className="text-sm" style={{ color: "rgba(255,255,255,0.68)" }}>{team.game}</p>
                                 </div>
                             </div>
-                            <div className="flex gap-3">
+                            <div className="flex flex-wrap gap-3">
                                 <Link
                                     href={`/admin/teams/${team.id}/edit`}
-                                    className="btn-ghost-cyan"
-                                    style={{ padding: "6px 16px", fontSize: "12px", borderRadius: "10px" }}
+                                    className="btn-edit"
                                 >
                                     Edit
                                 </Link>

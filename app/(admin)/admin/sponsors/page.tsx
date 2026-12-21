@@ -6,7 +6,6 @@ import { Sponsor } from "@/types";
 import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Spinner from "@/components/admin/Spinner";
-import EmptyState from "@/components/admin/EmptyState";
 
 export default function AdminSponsorsPage() {
     const supabase = createClient();
@@ -14,25 +13,29 @@ export default function AdminSponsorsPage() {
     const [sponsors, setSponsors] = useState<Sponsor[]>([]);
     const [loading, setLoading] = useState(true);
 
-    const fetchSponsors = async () => {
-        const { data } = await supabase
-            .from("sponsors")
-            .select("*")
-            .order("tier", { ascending: true });
-        setSponsors((data as Sponsor[]) ?? []);
-        setLoading(false);
-    };
+    const [revision, setRevision] = useState(0);
 
     const deleteSponsor = async (id: number) => {
         const confirmed = confirm("Are you sure you want to delete this sponsor?");
         if (!confirmed) return;
         await supabase.from("sponsors").delete().eq("id", id);
-        fetchSponsors();
+        setRevision(value => value + 1);
     };
 
     useEffect(() => {
-        fetchSponsors();
-    }, []);
+        let active = true;
+        async function load() {
+                const { data } = await supabase
+                    .from("sponsors")
+                    .select("*")
+                    .order("tier", { ascending: true });
+                if (!active) return;
+                setSponsors((data as Sponsor[]) ?? []);
+                setLoading(false);
+        }
+        void load();
+        return () => { active = false; };
+    }, [revision, supabase]);
 
     const tierStyle = (tier: string) => {
         if (tier === "Gold") return { color: "#fbbf24", bg: "rgba(251,191,36,0.08)", border: "rgba(251,191,36,0.15)" };
@@ -43,7 +46,7 @@ export default function AdminSponsorsPage() {
     return (
         <div>
             <AdminPageHeader
-                title={<>Manage <span className="gradient-text-cyan">Sponsors</span></>}
+                title={<>Manage <span className="admin-accent">Sponsors</span></>}
                 subtitle={`${sponsors.length} sponsor${sponsors.length !== 1 ? "s" : ""} registered`}
                 newLabel="New Sponsor"
                 newHref="/admin/sponsors/new"
@@ -53,14 +56,14 @@ export default function AdminSponsorsPage() {
                 <Spinner />
             ) : sponsors.length === 0 ? (
                 <div
-                    className="rounded-2xl p-16 text-center"
+                    className="rounded-sm p-16 text-center"
                     style={{
                         background: "rgba(255,255,255,0.02)",
                         border: "1px solid rgba(255,255,255,0.06)",
                     }}
                 >
-                    <p style={{ color: "rgba(255,255,255,0.35)" }}>No sponsors yet.</p>
-                    <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.2)" }}>
+                    <p style={{ color: "rgba(255,255,255,0.68)" }}>No sponsors yet.</p>
+                    <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.62)" }}>
                         Add your first sponsor partnership.
                     </p>
                 </div>
@@ -71,7 +74,7 @@ export default function AdminSponsorsPage() {
                         return (
                             <div
                                 key={sponsor.id}
-                                className="group rounded-xl px-6 py-4 flex items-center justify-between transition-all duration-200"
+                                className="admin-entry rounded-sm"
                                 style={{
                                     background: "rgba(255,255,255,0.03)",
                                     border: "1px solid rgba(255,255,255,0.06)",
@@ -80,7 +83,7 @@ export default function AdminSponsorsPage() {
                             >
                                 <div className="flex items-center gap-4">
                                     <div
-                                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                        className="w-10 h-10 rounded-sm flex items-center justify-center shrink-0"
                                         style={{
                                             background: ts.bg,
                                             border: `1px solid ${ts.border}`,
@@ -108,11 +111,10 @@ export default function AdminSponsorsPage() {
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <Link
                                         href={`/admin/sponsors/${sponsor.id}/edit`}
-                                        className="btn-ghost-cyan"
-                                        style={{ padding: "6px 16px", fontSize: "12px", borderRadius: "10px" }}
+                                        className="btn-edit"
                                     >
                                         Edit
                                     </Link>

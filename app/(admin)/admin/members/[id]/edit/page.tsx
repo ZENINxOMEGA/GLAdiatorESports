@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Member, Team } from "@/types";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Spinner from "@/components/admin/Spinner";
 import EmptyState from "@/components/admin/EmptyState";
@@ -16,7 +15,7 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
 
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [fetching, setFetching] = useState(true);
+    const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
     const [teams, setTeams] = useState<Team[]>([]);
     const [formData, setFormData] = useState({
         name: "",
@@ -27,6 +26,7 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
     });
 
     useEffect(() => {
+        let active = true;
         const fetchData = async () => {
             const { id } = await params;
             const [{ data: memberData }, { data: teamsData }] = await Promise.all([
@@ -34,6 +34,7 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
                 supabase.from("teams").select("*").order("name"),
             ]);
 
+            if (!active) return;
             if (memberData) {
                 const member = memberData as Member;
                 setFormData({
@@ -46,11 +47,12 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
             }
 
             setTeams((teamsData as Team[]) ?? []);
-            setFetching(false);
+            setStatus(memberData && teamsData ? "ready" : "error");
         };
 
-        fetchData();
-    }, [params]);
+        void fetchData();
+        return () => { active = false; };
+    }, [params, supabase]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -75,21 +77,25 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
         router.push("/admin/members");
     };
 
-    if (fetching) {
+    if (status === "loading") return <Spinner />;
+    if (status === "error") {
         return (
-            <Spinner />
+            <>
+                <AdminPageHeader title="Edit member" subtitle="Unable to load this member." backHref="/admin/members" />
+                <EmptyState message="Go back to the list and try again." hint="The record may have been removed or the connection interrupted." />
+            </>
         );
     }
 
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>Edit <span className="gradient-text-cyan">Member</span></>}
+                title={<>Edit <span className="admin-accent">Member</span></>}
                 subtitle="Update member details"
                 backHref="/admin/members"
             />
 
-            <div className="rounded-2xl p-6 md:p-8" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+            <div className="rounded-sm p-6 md:p-8" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                         <label htmlFor="name" className="form-label">Full Name</label>

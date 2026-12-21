@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Team } from "@/types";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Spinner from "@/components/admin/Spinner";
 import EmptyState from "@/components/admin/EmptyState";
@@ -15,7 +14,7 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
 
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [fetching, setFetching] = useState(true);
+    const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
     const [formData, setFormData] = useState({
         name: "",
         game: "",
@@ -24,6 +23,7 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
     });
 
     useEffect(() => {
+        let active = true;
         const fetchTeam = async () => {
             const { id } = await params;
             const { data } = await supabase
@@ -32,6 +32,7 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
                 .eq("id", id)
                 .single();
 
+            if (!active) return;
             if (data) {
                 const team = data as Team;
                 setFormData({
@@ -41,11 +42,12 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
                     active: team.active,
                 });
             }
-            setFetching(false);
+            setStatus(data ? "ready" : "error");
         };
 
-        fetchTeam();
-    }, [params]);
+        void fetchTeam();
+        return () => { active = false; };
+    }, [params, supabase]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -66,22 +68,26 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
         router.push("/admin/teams");
     };
 
-    if (fetching) {
+    if (status === "loading") return <Spinner />;
+    if (status === "error") {
         return (
-            <Spinner />
+            <>
+                <AdminPageHeader title="Edit team" subtitle="Unable to load this team." backHref="/admin/teams" />
+                <EmptyState message="Go back to the list and try again." hint="The record may have been removed or the connection interrupted." />
+            </>
         );
     }
 
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>Edit <span className="gradient-text-cyan">Team</span></>}
+                title={<>Edit <span className="admin-accent">Team</span></>}
                 subtitle="Update team details"
                 backHref="/admin/teams"
             />
 
             <div
-                className="rounded-2xl p-6 md:p-8"
+                className="rounded-sm p-6 md:p-8"
                 style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",
@@ -134,7 +140,7 @@ export default function EditTeamPage({ params }: { params: Promise<{ id: string 
                             checked={formData.active}
                             onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
                             className="w-4 h-4 rounded"
-                            style={{ accentColor: "#00e5ff" }}
+                            style={{ accentColor: "#ff775d" }}
                         />
                         <label
                             htmlFor="active"
