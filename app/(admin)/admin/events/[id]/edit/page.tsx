@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Event } from "@/types";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Spinner from "@/components/admin/Spinner";
 import EmptyState from "@/components/admin/EmptyState";
@@ -15,7 +14,7 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
 
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [fetching, setFetching] = useState(true);
+    const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
     const [formData, setFormData] = useState({
         title: "",
         date: "",
@@ -25,10 +24,12 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
     });
 
     useEffect(() => {
+        let active = true;
         const fetchEvent = async () => {
             const { id } = await params;
             const { data } = await supabase.from("events").select("*").eq("id", id).single();
 
+            if (!active) return;
             if (data) {
                 const event = data as Event;
                 setFormData({
@@ -39,11 +40,12 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
                     link: event.link ?? "",
                 });
             }
-            setFetching(false);
+            setStatus(data ? "ready" : "error");
         };
 
-        fetchEvent();
-    }, [params]);
+        void fetchEvent();
+        return () => { active = false; };
+    }, [params, supabase]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -64,21 +66,25 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
         router.push("/admin/events");
     };
 
-    if (fetching) {
+    if (status === "loading") return <Spinner />;
+    if (status === "error") {
         return (
-            <Spinner />
+            <>
+                <AdminPageHeader title="Edit event" subtitle="Unable to load this event." backHref="/admin/events" />
+                <EmptyState message="Go back to the list and try again." hint="The record may have been removed or the connection interrupted." />
+            </>
         );
     }
 
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>Edit <span className="gradient-text-cyan">Event</span></>}
+                title={<>Edit <span className="admin-accent">Event</span></>}
                 subtitle="Update event details"
                 backHref="/admin/events"
             />
 
-            <div className="rounded-2xl p-6 md:p-8" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+            <div className="rounded-sm p-6 md:p-8" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                         <label htmlFor="title" className="form-label">Title</label>

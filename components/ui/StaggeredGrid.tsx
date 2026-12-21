@@ -1,73 +1,47 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView, type Variants } from "framer-motion";
-
-interface StaggeredGridProps {
-    children: React.ReactNode;
-    className?: string;
-    /** Delay between each child animation in seconds */
-    stagger?: number;
-    /** Direction children animate from */
-    direction?: "up" | "down" | "left" | "right";
-}
-
-const containerVariants: Variants = {
-    hidden: {},
-    visible: (stagger: number) => ({
-        transition: {
-            staggerChildren: stagger,
-        },
-    }),
-};
-
-const itemVariants = (direction: string): Variants => ({
-    hidden: {
-        opacity: 0,
-        y: direction === "up" ? 24 : direction === "down" ? -24 : 0,
-        x: direction === "left" ? 24 : direction === "right" ? -24 : 0,
-        scale: 0.97,
-    },
-    visible: {
-        opacity: 1,
-        y: 0,
-        x: 0,
-        scale: 1,
-        transition: {
-            duration: 0.5,
-            ease: [0.16, 1, 0.3, 1],
-        },
-    },
-});
+import { Children, useEffect, useRef } from "react";
 
 export default function StaggeredGrid({
-    children,
-    className = "",
-    stagger = 0.08,
-    direction = "up",
-}: StaggeredGridProps) {
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-40px" });
-
-    const variants = itemVariants(direction);
-
-    return (
-        <motion.div
-            ref={ref}
-            className={className}
-            variants={containerVariants}
-            custom={stagger}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-        >
-            {Array.isArray(children)
-                ? children.map((child, i) => (
-                    <motion.div key={i} variants={variants}>
-                        {child}
-                    </motion.div>
-                ))
-                : <motion.div variants={variants}>{children}</motion.div>
-            }
-        </motion.div>
-    );
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (
+      !list.current ||
+      !window.IntersectionObserver ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver((entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach(({ target }, index) => {
+          observer.unobserve(target);
+          target.animate(
+            [
+              { transform: "translateY(22px)", opacity: 0 },
+              { transform: "translateY(0)", opacity: 1 },
+            ],
+            {
+              duration: 350,
+              delay: Math.min(index, 5) * 45,
+              easing: "ease-out",
+              fill: "backwards",
+            },
+          );
+        });
+    });
+    Array.from(list.current.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [children]);
+  return (
+    <div ref={list} className={className}>
+      {Children.map(children, (child) => child && <div>{child}</div>)}
+    </div>
+  );
 }

@@ -1,17 +1,11 @@
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter, Syne } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-syne",
+const display = localFont({
+  src: "./fonts/anton.woff2",
+  variable: "--font-anton",
   display: "swap",
 });
 
@@ -40,14 +34,18 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://gladiatoresports.gla.ac.in"),
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${syne.variable}`}>
-      <body className="bg-[#050505] text-white">
+    <html lang="en" className={`dark ${display.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Restore the public site's palette before the first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("gla-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`,
+          }}
+        />
+      </head>
+      <body className="bg-[#171614] text-white">
         {children}
         <Analytics />
       </body>

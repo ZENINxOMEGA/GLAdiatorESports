@@ -4,7 +4,6 @@ import toast from "react-hot-toast";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function NewTeamPage() {
@@ -37,13 +36,13 @@ export default function NewTeamPage() {
     return (
         <div className="max-w-2xl mx-auto">
             <AdminPageHeader
-                title={<>New <span className="gradient-text-cyan">Team</span></>}
+                title={<>New <span className="admin-accent">Team</span></>}
                 subtitle="Add a new team to the roster"
                 backHref="/admin/teams"
             />
 
             <div
-                className="rounded-2xl p-6 md:p-8"
+                className="rounded-sm p-6 md:p-8"
                 style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",
@@ -99,8 +98,8 @@ export default function NewTeamPage() {
                                 id="active"
                                 checked={formData.active}
                                 onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
-                                className="w-4 h-4 rounded accent-cyan-400"
-                                style={{ accentColor: "#00e5ff" }}
+                                className="w-4 h-4 rounded accent-[#ff775d]"
+                                style={{ accentColor: "#ff775d" }}
                             />
                         </div>
                         <label
